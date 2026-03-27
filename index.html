@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+  <title>11 Meses Contigo 🕯️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #e8d48b;
+      --gold-dim: #7a5f2a;
+      --bg: #080604;
+      --text: #f0e6cc;
+      --text-dim: #9a8870;
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cormorant Garamond', serif;
+      overflow: hidden;
+    }
+
+    /* ── PARTICLES ── */
+    #particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+    /* ── SCREENS ── */
+    .screen {
+      position: fixed; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 1;
+      transition: opacity 1.8s ease, transform 1.8s ease;
+    }
+    .screen.hidden { opacity: 0; pointer-events: none; transform: scale(1.04); }
+
+    /* ── INTRO ── */
+    #intro { flex-direction: column; background: radial-gradient(ellipse at center, #1a1100 0%, #080604 70%); }
+    .candle-row { display: flex; gap: 60px; margin-bottom: 48px; }
+    .candle { display: flex; flex-direction: column; align-items: center; animation: candleSway 4s ease-in-out infinite; }
+    @keyframes candleSway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+    
+    .flame-wrap { position: relative; width: 24px; height: 40px; display: flex; justify-content: center; }
+    .flame {
+      position: absolute; bottom: 0; width: 16px; height: 28px;
+      background: radial-gradient(ellipse at 50% 80%, #fff7e0 0%, #ffd060 30%, #ff8c00 70%, transparent 100%);
+      border-radius: 50% 50% 30% 30% / 60% 60% 40% 40%;
+      filter: blur(1px); animation: flicker 0.12s ease-in-out infinite alternate;
+      transform-origin: bottom center;
+    }
+    @keyframes flicker { from { transform: scaleX(1) scaleY(1); } to { transform: scaleX(0.88) scaleY(1.06); } }
+    
+    .candle-body { width: 22px; background: linear-gradient(to right, #d4c08a, #f5e9c0, #b8a060); border-radius: 3px; }
+    .candle:nth-child(1) .candle-body { height: 90px; }
+    .candle:nth-child(2) .candle-body { height: 120px; }
+    .candle:nth-child(3) .candle-body { height: 80px; }
+
+    .intro-text { text-align: center; }
+    .intro-text h1 { font-family: 'IM Fell English', serif; font-size: 3.5rem; color: var(--gold); }
+    .begin-btn { margin-top: 40px; padding: 12px 40px; background: transparent; border: 1px solid var(--gold-dim); color: var(--gold); cursor: pointer; letter-spacing: 0.25em; text-transform: uppercase; }
+
+    /* ── VIDEOS ── */
+    #screen1 video, #screen2 video { max-width: 100vw; max-height: 100vh; object-fit: contain; }
+    #screen2 video { 
+      opacity: 0.5; 
+      transform: scale(1.07) translateZ(0); 
+      will-change: transform, opacity;
+      contain: layout;
+    }
+
+    .message-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; text-align: center; pointer-events: none; }
+    .message-overlay h2 { font-family: 'IM Fell English', serif; font-size: clamp(2rem, 5.5vw, 4.2rem); color: var(--gold); margin-bottom: 20px; text-shadow: 0 0 40px rgba(201,168,76,0.3); }
+    .body-text { font-size: clamp(1rem, 2.2vw, 1.35rem); font-style: italic; line-height: 1.9; max-width: 680px; margin-bottom: 25px; color: var(--text); }
+    .closing { color: var(--gold); font-family: 'IM Fell English', serif; font-size: 1.6rem; font-style: italic; }
+
+    /* ── FRAME ── */
+    .frame-corner { position: fixed; width: 80px; height: 80px; z-index: 10; pointer-events: none; opacity: 0.6; }
+    .fc-tl { top: 20px; left: 20px; border-top: 2px solid var(--gold); border-left: 2px solid var(--gold); }
+    .fc-tr { top: 20px; right: 20px; border-top: 2px solid var(--gold); border-right: 2px solid var(--gold); }
+    .fc-bl { bottom: 20px; left: 20px; border-bottom: 2px solid var(--gold); border-left: 2px solid var(--gold); }
+    .fc-br { bottom: 20px; right: 20px; border-bottom: 2px solid var(--gold); border-right: 2px solid var(--gold); }
+
+    #veil { position: fixed; inset: 0; background: #000; z-index: 50; opacity: 0; pointer-events: none; transition: opacity 1.2s ease; }
+    #veil.active { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<div class="frame-corner fc-tl"></div>
+<div class="frame-corner fc-tr"></div>
+<div class="frame-corner fc-bl"></div>
+<div class="frame-corner fc-br"></div>
+
+<div id="veil"></div>
+
+<audio id="bgMusic">
+  <source src="Esperandote.mp3" type="audio/mpeg">
+</audio>
+
+<div class="screen" id="intro">
+  <div class="candle-row">
+    <div class="candle"><div class="flame-wrap"><div class="flame"></div></div><div class="candle-body"></div></div>
+    <div class="candle"><div class="flame-wrap"><div class="flame"></div></div><div class="candle-body"></div></div>
+    <div class="candle"><div class="flame-wrap"><div class="flame"></div></div><div class="candle-body"></div></div>
+  </div>
+  <div class="intro-text">
+    <h1>11 Meses</h1>
+    <p>El tiempo transcurre diferente desde que estamos juntos</p>
+    <button class="begin-btn" onclick="startJourney()">Comenzar ♥</button>
+  </div>
+</div>
+
+<div class="screen hidden" id="screen1">
+  <video id="vid1" playsinline>
+    <source src="video1.mp4" type="video/mp4">
+  </video>
+</div>
+
+<div class="screen hidden" id="screen2">
+  <video id="vid2" playsinline muted loop>
+    <source src="video2.mp4" type="video/mp4">
+  </video>
+  <div class="message-overlay">
+    <div style="color:var(--gold-dim); letter-spacing:0.3em; margin-bottom:10px;">✦ ONCE MESES ✦</div>
+    <h2>Feliz once meses preciosa</h2>
+    <div style="width:150px; height:1px; background:var(--gold-dim); margin: 20px 0;"></div>
+    <p class="body-text">
+      Desde que llegaste, mis días cambiaron de color.<br>
+      Cada momento contigo se convierte en mi recuerdo favorito.<br>
+      Gracias por ser mi calma, mi risa y la pasion que no me deja dormir en las noches🫦.<br>
+      Esto es solo el principio de todo lo que quiero vivir contigo.
+    </p>
+    <p class="closing">Te amare todo el dia todos los dias de mis dias</p>
+    <div style="margin-top:25px; font-size:1.5rem; letter-spacing:0.4em;">♥ ♥ ♥</div>
+  </div>
+</div>
+
+<script>
+  // Partículas de fondo
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function createParticle() {
+    return {
+      x: Math.random() * W,
+      y: H + 10,
+      size: Math.random() * 1.6 + 0.4,
+      speed: Math.random() * 0.4 + 0.2,
+      maxOp: Math.random() * 0.4 + 0.1
+    };
+  }
+
+  for(let i=0; i<55; i++) {
+    let p = createParticle();
+    p.y = Math.random() * H;
+    particles.push(p);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(201,168,76,0.35)";
+    particles.forEach(p => {
+      p.y -= p.speed;
+      if(p.y < -10) p.y = H + 10;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+
+  const veil = document.getElementById('veil');
+  const vid1 = document.getElementById('vid1');
+  const vid2 = document.getElementById('vid2');
+  const music = document.getElementById('bgMusic');
+
+  function startJourney() {
+    veil.classList.add('active');
+    setTimeout(() => {
+      document.getElementById('intro').classList.add('hidden');
+      document.getElementById('screen1').classList.remove('hidden');
+      veil.classList.remove('active');
+      vid1.play();
+      vid1.onended = onVideo1End;
+    }, 1200);
+  }
+
+  function onVideo1End() {
+    veil.classList.add('active');
+    
+    // Pausa extendida: 1.2s del desvanecimiento + 2s de espera extra = 3200ms
+    setTimeout(() => {
+      document.getElementById('screen1').classList.add('hidden');
+      document.getElementById('screen2').classList.remove('hidden');
+      
+      // CONFIGURACIÓN DE AUDIO CON FADE-IN
+      music.currentTime = 169; // Inicia en 2:49
+      music.volume = 0;         // Empieza en silencio
+      music.play();
+      
+      let fadeIn = setInterval(() => {
+        if (music.volume < 0.9) {
+          music.volume += 0.02;
+        } else {
+          music.volume = 1.0;
+          clearInterval(fadeIn);
+        }
+      }, 100);
+      
+      vid2.play();
+      veil.classList.remove('active');
+    }, 1100); 
+  }
+</script>
+</body>
+</html>
